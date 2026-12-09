@@ -15,7 +15,7 @@ These come from the `ip_intel_server.py` MCP server:
 | --- | --- |
 | `parse_log(path)` | Every IP in the log with `failed_attempts` and `usernames` tried |
 | `check_abuseipdb(ip)` | `abuse_score` (0-100), `total_reports`, country, ISP |
-| `check_greynoise(ip)` | `riot` (known good service), `classification` (malicious / benign / unknown), `noise`, or `seen: false` |
+| `check_greynoise(ip)` | `riot` (known good service), `classification` (malicious / suspicious / benign / unknown), `noise`, or `seen: false` |
 | `check_otx(ip)` | `pulse_count` and `pulse_names` (threat reports that mention the IP) |
 
 If the user doesn't give a path, use `sample_logs/auth.log`.
@@ -38,7 +38,7 @@ Check the rules in this order. The first rule that matches wins.
    - GreyNoise `classification` is **malicious**
 3. **WATCH** if there is some bad signal but not enough to block:
    - AbuseIPDB `abuse_score` is between 25 and 74, or
-   - GreyNoise saw it scanning (`noise: true`) but did not call it malicious
+   - GreyNoise calls it `suspicious`, or saw it scanning (`noise: true`) but did not call it malicious
 4. **IGNORE** if everything is clean: abuse score under 25, no OTX pulses, and GreyNoise has not seen it or calls it benign.
 
 If a lookup returns an `error`, write `n/a` for that column, decide using the lookups that worked, and say which one failed in the reason. If **all three** lookups fail for an IP, the verdict is **WATCH** with the reason "no intel available".
@@ -54,7 +54,7 @@ Start with one line saying which log you triaged and how many IPs it had. Then a
 | 203.0.113.5 | 12 | 100 | malicious | 4 | BLOCK | Abuse score 100, 4 OTX pulses, tried root/admin |
 | 198.51.100.7 | 2 | 0 | not seen | 0 | IGNORE | All lookups clean |
 
-- **GreyNoise column:** write `riot`, `malicious`, `benign`, `unknown` or `not seen`.
+- **GreyNoise column:** write exactly what GreyNoise returned: `riot`, or the `classification` value (`malicious`, `suspicious`, `benign`, `unknown`), or `not seen` if `seen` is false.
 - **Reason column:** one short sentence naming the signals that decided the verdict. Mention the usernames tried if they look like a brute force wordlist (root, admin, oracle, pi, etc).
 
 Then a section called **Recommended firewall rules** with one command per BLOCK IP, in a code block:

@@ -1,0 +1,17 @@
+# fast-agent config for the SSH triage app
+
+default_model: google.gemini-3.6-flash
+
+mcp:
+  servers:
+    ip_intel:
+      transport: stdio
+      command: uv
+      args: ["run", "ip_intel_server.py"]
+      # MCP servers don't inherit the shell environment, so pass the keys
+      # through explicitly. ${VAR:} reads the env var (empty if it's not set,
+      # so the server reports "key is not set" instead of sending a bad key).
+      env:
+        ABUSEIPDB_API_KEY: "${ABUSEIPDB_API_KEY:}"
+        GREYNOISE_API_KEY: "${GREYNOISE_API_KEY:}"
+        OTX_API_KEY: "${OTX_API_KEY:}"

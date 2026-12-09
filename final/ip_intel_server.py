@@ -20,6 +20,7 @@ from mcp.server.mcpserver import MCPServer
 mcp = MCPServer("ip-intel")
 
 TIMEOUT = 10  # seconds to wait for each API
+OTX_TIMEOUT = 30  # OTX can take 10+ seconds for IPs with lots of pulses
 
 
 def check_ip(ip):
@@ -124,7 +125,7 @@ def check_otx(ip: str) -> dict:
         resp = requests.get(
             f"https://otx.alienvault.com/api/v1/indicators/{section}/{ip}/general",
             headers={"X-OTX-API-KEY": key},
-            timeout=TIMEOUT,
+            timeout=OTX_TIMEOUT,
         )
         resp.raise_for_status()
         data = resp.json()
