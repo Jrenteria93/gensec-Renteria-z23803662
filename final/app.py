@@ -24,13 +24,15 @@ fast = FastAgent("ssh-triage", parse_cli_args=False, quiet=True)
 
 @fast.agent(
     name="triage",
-    instruction="You are a SOC analyst assistant that triages SSH logs.\n\n{{agentSkills}}",
+    instruction=(
+        "You are a SOC analyst assistant that triages SSH logs.\n\n{{agentSkills}}"
+    ),
     model="google.gemini-3.6-flash",
     servers=["ip_intel"],
     skills=["skills"],
 )
 async def main():
-    """Ask the agent to triage the log given on the command line and print the report."""
+    """Ask the agent to triage the log from the command line and print the report."""
     log_arg = sys.argv[1] if len(sys.argv) > 1 else "sample_logs/auth.log"
     # use the full path so the MCP server can find the file no matter where it runs
     log_path = Path(log_arg).resolve()

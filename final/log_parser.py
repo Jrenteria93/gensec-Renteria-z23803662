@@ -17,7 +17,7 @@ FAILED_RE = re.compile(r"Failed password for (?:invalid user )?(\S+) from (\S+) 
 INVALID_RE = re.compile(r"Invalid user (\S*) from (\S+) port")
 
 
-def parse_auth_log(path):
+def parse_auth_log(path: str) -> dict:
     """
     Read an sshd auth log and return failed login info per IP.
 
@@ -57,5 +57,9 @@ if __name__ == "__main__":
     data = parse_auth_log(log_path)
 
     # show the noisiest IPs first
-    for ip, info in sorted(data.items(), key=lambda x: x[1]["failed_attempts"], reverse=True):
-        print(f"{ip:<16} {info['failed_attempts']:>3} failed   users: {', '.join(info['usernames'])}")
+    by_attempts = sorted(
+        data.items(), key=lambda item: item[1]["failed_attempts"], reverse=True
+    )
+    for ip, info in by_attempts:
+        users = ", ".join(info["usernames"])
+        print(f"{ip:<16} {info['failed_attempts']:>3} failed   users: {users}")

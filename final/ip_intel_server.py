@@ -2,7 +2,8 @@
 IP threat intel MCP server.
 
 Exposes 3 tools that look up an IP address on AbuseIPDB, GreyNoise and
-AlienVault OTX, plus parse_log to read an sshd auth log. API keys are read from environment variables:
+AlienVault OTX, plus parse_log to read an sshd auth log.
+API keys are read from environment variables:
     ABUSEIPDB_API_KEY, GREYNOISE_API_KEY, OTX_API_KEY
 
 Run with:  uv run ip_intel_server.py   (talks MCP over stdio)
@@ -12,10 +13,9 @@ import ipaddress
 import os
 
 import requests
-from log_parser import parse_auth_log
+from mcp.server.mcpserver import MCPServer  # mcp 2.x name for FastMCP (same API)
 
-# in mcp 2.x FastMCP was renamed to MCPServer (same API)
-from mcp.server.mcpserver import MCPServer
+from log_parser import parse_auth_log
 
 mcp = MCPServer("ip-intel")
 
@@ -23,7 +23,7 @@ TIMEOUT = 10  # seconds to wait for each API
 OTX_TIMEOUT = 30  # OTX can take 10+ seconds for IPs with lots of pulses
 
 
-def check_ip(ip):
+def check_ip(ip: str) -> str | None:
     """Return an error message if ip isn't a valid IP address, else None."""
     try:
         ipaddress.ip_address(ip)

@@ -1,2 +1,5 @@
 .venv/
 __pycache__/
+# fast-agent run logs and chat history
+.fast-agent/
+.ruff_cache/
